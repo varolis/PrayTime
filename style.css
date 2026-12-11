@@ -1,0 +1,936 @@
+:root{
+    --bg:#0b1535;
+    --card:#1e2d49;
+    --card2:#334155;
+    --text:#f8fafc;
+    --accent:#22c55e;
+    --danger:#ef4444;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,
+body{
+    width:100%;
+    height:100%;
+}
+
+html{
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    /* nur header + main liegen im Fluss */
+    display:grid;
+
+    grid-template-rows:
+        auto
+        1fr;
+
+    overflow:hidden;
+
+    /* dynamische Höhe: berücksichtigt die Adressleiste mobiler Browser */
+    height:100vh;
+    height:100dvh;
+
+    /* Notch / abgerundete Ecken aussparen */
+    padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+
+    touch-action:manipulation;
+}
+
+.hidden{
+    display:none !important;
+}
+
+:focus-visible{
+    outline:3px solid var(--accent);
+    outline-offset:2px;
+}
+
+/* HEADER */
+
+header{
+    text-align:center;
+
+    padding:0.1vh;
+}
+
+#cityName{
+    color:var(--accent);
+
+    font-size:clamp(1.2rem,1.3vw,2.2rem);
+
+    margin-bottom:0.2vh;
+}
+
+#clock{
+    width:100%;
+
+    font-size:min(18vw,20vh);
+
+    font-weight:700;
+
+    line-height:0.85;
+
+    letter-spacing:-0.04em;
+
+    white-space:nowrap;
+}
+
+#gregorianDate{
+    font-size:clamp(1.8rem,2.8vh,3.5rem);
+
+    font-weight:600;
+}
+
+#hijriDate{
+    font-size:clamp(1.4rem,2.2vh,2.8rem);
+
+    color:#d4d4d4;
+}
+
+/* MAIN */
+
+main{
+    display:grid;
+
+    grid-template-rows:
+        1fr
+        auto;
+
+    gap:4px;
+
+    padding:4px;
+
+    min-height:0;
+}
+
+/* GEBETSZEITEN */
+
+#prayerTimes{
+    display:grid;
+
+    /* 3 × 2 Kacheln: mehr Platz für große Zahlen */
+    grid-template-columns:
+        repeat(3,1fr);
+
+    grid-auto-rows:1fr;
+
+    gap:4px;
+
+    width:100%;
+
+    min-height:0;
+}
+
+.prayerCard{
+    background:var(--card);
+
+    border-radius:12px;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    min-height:0;
+
+    overflow:hidden;
+
+    /* Schrift richtet sich nach der Größe der Kachel */
+    container-type:size;
+}
+
+.prayerCard.active{
+    background:var(--accent);
+    color:black;
+}
+
+.prayerName{
+    font-size:min(2.6vw,4.2vh); /* Fallback */
+    font-size:min(14cqw,20cqh);
+
+    font-weight:600;
+
+    white-space:nowrap;
+
+    line-height:1;
+
+    margin-bottom:2cqh;
+}
+
+.prayerTime{
+    font-size:min(5.5vw,9vh); /* Fallback */
+    font-size:min(31cqw,54cqh);
+
+    font-weight:700;
+
+    line-height:1;
+
+    white-space:nowrap;
+
+    font-variant-numeric:tabular-nums;
+}
+
+/* KALAN ZAMAN */
+
+#nextPrayerBox{
+    background:var(--card);
+
+    border-radius:16px;
+
+    min-height:16vh;
+
+    /* rechts Platz für den Einstellungs-Button */
+    padding:0.5vh min(10vw,12vh) 0.5vh 2vw;
+
+    display:grid;
+
+    grid-template-columns:
+        auto
+        1fr;
+
+    grid-template-rows:
+        auto
+        auto;
+
+    column-gap:4vw;
+
+    align-content:center;
+    align-items:center;
+    justify-items:center;
+}
+
+#nextPrayerBox h2{
+    grid-column:1;
+    grid-row:1;
+
+    font-size:min(2.3vw,3vh);
+
+    line-height:1.1;
+}
+
+#nextPrayerName{
+    grid-column:1;
+    grid-row:2;
+
+    color:var(--accent);
+
+    font-size:min(5vw,7vh);
+
+    font-weight:700;
+
+    line-height:1;
+}
+
+#countdown{
+    grid-column:2;
+    grid-row:1 / span 2;
+
+    font-size:min(10vw,14vh);
+
+    font-weight:700;
+
+    line-height:1;
+
+    font-variant-numeric:tabular-nums;
+}
+
+/* STATUSMELDUNG */
+
+#statusMessage{
+    position:fixed;
+
+    left:50%;
+    bottom:max(2vh,env(safe-area-inset-bottom));
+
+    transform:translateX(-50%);
+
+    max-width:min(700px,90vw);
+
+    background:var(--card2);
+
+    color:var(--text);
+
+    padding:12px 20px;
+
+    border-radius:12px;
+
+    border-left:6px solid var(--danger);
+
+    font-size:clamp(1rem,2vh,1.4rem);
+
+    text-align:center;
+
+    box-shadow:
+        0 0 20px rgba(0,0,0,.4);
+
+    z-index:900;
+}
+
+/* GEBETSALARM: Hintergrund blinkt dunkel / hell (ca. 1 Wechsel pro Sekunde) */
+
+#prayerAlert{
+    position:fixed;
+
+    inset:0;
+
+    background:#050a1c;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    cursor:pointer;
+
+    z-index:5000;
+
+    animation:alertBackground 1.6s step-end infinite;
+}
+
+#alertTitle{
+    color:white;
+
+    font-size:min(4vw,5vh);
+
+    font-weight:700;
+
+    margin-bottom:2vh;
+
+    animation:alertText 1.6s step-end infinite;
+}
+
+#alertPrayerName{
+    color:var(--accent);
+
+    font-size:min(12vw,14vh);
+
+    font-weight:700;
+
+    line-height:1;
+
+    animation:alertAccent 1.6s step-end infinite;
+}
+
+#alertPrayerTime{
+    color:white;
+
+    font-size:min(14vw,18vh);
+
+    font-weight:700;
+
+    line-height:1;
+
+    animation:alertText 1.6s step-end infinite;
+}
+
+/* dunkle Phase → helle Phase, Textfarben wechseln mit (Kontrast bleibt) */
+
+@keyframes alertBackground{
+    0%  { background:#050a1c; }
+    50% { background:#f8fafc; }
+}
+
+@keyframes alertText{
+    0%  { color:#ffffff; }
+    50% { color:#0b1535; }
+}
+
+@keyframes alertAccent{
+    0%  { color:#22c55e; }
+    50% { color:#15803d; }
+}
+
+/* EZAN-TON */
+
+.settingsSection{
+    background:var(--card2);
+
+    border-radius:12px;
+
+    padding:12px;
+
+    margin-bottom:12px;
+}
+
+.settingsSection:last-child{
+    margin-bottom:0;
+}
+
+.settingsSection h3{
+    font-size:1.1rem;
+
+    margin-bottom:8px;
+}
+
+.audioHelp{
+    font-size:0.9rem;
+
+    line-height:1.35;
+
+    color:#d4d4d4;
+
+    margin-bottom:8px;
+}
+
+.audioRow{
+    display:grid;
+
+    grid-template-columns:
+        auto
+        1fr
+        auto
+        auto
+        auto;
+
+    gap:8px;
+
+    align-items:center;
+
+    padding:6px 0;
+
+    border-top:1px solid rgba(255,255,255,0.08);
+}
+
+.audioCheck{
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    min-width:6.5rem;
+
+    font-weight:600;
+
+    cursor:pointer;
+}
+
+.audioCheck input{
+    width:22px;
+    height:22px;
+
+    accent-color:var(--accent);
+}
+
+.audioFileName{
+    font-size:0.85rem;
+
+    color:#d4d4d4;
+
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.audioRow button{
+    min-width:40px;
+    min-height:40px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:var(--card);
+
+    color:var(--text);
+
+    font-size:1.1rem;
+
+    cursor:pointer;
+}
+
+.audioRow button:hover{
+    background:var(--accent);
+    color:black;
+}
+
+.volumeRow{
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    padding:10px 0 12px;
+}
+
+.volumeRow input{
+    flex:1;
+
+    accent-color:var(--accent);
+}
+
+/* SMARTSWITCH */
+
+.switchRow{
+    display:grid;
+
+    grid-template-columns:
+        auto
+        1fr
+        auto;
+
+    gap:8px;
+
+    align-items:center;
+
+    padding:6px 0;
+
+    border-top:1px solid rgba(255,255,255,0.08);
+}
+
+.switchUrl{
+    width:100%;
+
+    min-width:0;
+
+    padding:10px;
+
+    border:2px solid transparent;
+
+    border-radius:10px;
+
+    font-size:16px; /* verhindert Auto-Zoom auf iOS */
+}
+
+.switchUrl.invalid{
+    border-color:var(--danger);
+}
+
+.switchRow button{
+    min-width:40px;
+    min-height:40px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:var(--card);
+
+    color:var(--text);
+
+    font-size:1.1rem;
+
+    cursor:pointer;
+}
+
+.switchRow button:hover{
+    background:var(--accent);
+    color:black;
+}
+
+.switchWarning{
+    margin-top:8px;
+
+    font-size:0.85rem;
+
+    line-height:1.35;
+
+    color:#fbbf24;
+}
+
+#stopAudioButton{
+    position:fixed;
+
+    top:max(1vh,env(safe-area-inset-top));
+    right:max(1vw,env(safe-area-inset-right));
+
+    z-index:5100;
+
+    padding:14px 22px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:var(--danger);
+
+    color:white;
+
+    font-size:clamp(1rem,2.4vh,1.6rem);
+    font-weight:700;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 0 20px rgba(0,0,0,.5);
+}
+
+/* EINSTELLUNGEN */
+
+#settingsButton{
+    position:fixed;
+
+    right:max(1vw,env(safe-area-inset-right));
+    bottom:max(1vw,env(safe-area-inset-bottom));
+
+    width:max(48px,min(8vw,10vh));
+    height:max(48px,min(8vw,10vh));
+
+    border:none;
+
+    border-radius:50%;
+
+    background:var(--accent);
+
+    color:black;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:min(4vw,5vh);
+
+    cursor:pointer;
+
+    box-shadow:
+        0 0 20px rgba(0,0,0,.4);
+
+    transition:0.2s;
+
+    z-index:999;
+}
+
+#settingsButton:hover{
+    transform:scale(1.1);
+}
+
+#settingsModal{
+    position:fixed;
+
+    inset:0;
+
+    background:
+        rgba(0,0,0,.75);
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    z-index:1000;
+}
+
+.modal{
+    position:relative;
+
+    overflow-y:auto;
+
+    width:min(700px,95vw);
+
+    max-height:90vh;
+
+    background:var(--card);
+
+    border-radius:20px;
+
+    padding:20px;
+}
+
+.modal h2{
+    text-align:center;
+
+    margin-bottom:15px;
+}
+
+#closeModal{
+    position:absolute;
+
+    top:10px;
+    right:14px;
+
+    background:none;
+
+    border:none;
+
+    color:var(--text);
+
+    font-size:1.6rem;
+
+    line-height:1;
+
+    padding:6px;
+
+    cursor:pointer;
+}
+
+#closeModal:hover{
+    color:var(--accent);
+}
+
+#citySearch{
+    width:100%;
+
+    padding:12px;
+
+    border:none;
+
+    border-radius:12px;
+
+    font-size:16px; /* verhindert Auto-Zoom auf iOS */
+}
+
+#searchResults{
+    display:flex;
+
+    flex-direction:column;
+
+    gap:6px;
+
+    max-height:min(260px,35vh);
+
+    overflow-y:auto;
+
+    margin-top:10px;
+}
+
+.cityItem{
+    background:var(--card);
+
+    color:var(--text);
+
+    font:inherit;
+
+    text-align:left;
+
+    width:100%;
+
+    padding:10px;
+
+    border:none;
+
+    border-radius:10px;
+
+    cursor:pointer;
+}
+
+.cityItem:hover,
+.cityItem:focus-visible{
+    background:var(--accent);
+
+    color:black;
+}
+
+.noResults{
+    padding:10px;
+
+    color:#d4d4d4;
+
+    text-align:center;
+}
+
+/* SMARTPHONE HOCHFORMAT */
+
+@media(max-width:700px) and (orientation:portrait){
+
+    /* füllt den Bildschirm, scrollt nur bei sehr kleinen Displays */
+    body{
+        height:auto;
+        min-height:100vh;
+        min-height:100dvh;
+        overflow-y:auto;
+    }
+
+    #prayerTimes{
+        grid-template-columns:
+            repeat(2,1fr);
+
+        grid-auto-rows:1fr;
+
+        min-height:300px;
+    }
+
+    #nextPrayerBox{
+        grid-template-columns:1fr;
+
+        grid-template-rows:
+            auto
+            auto
+            auto;
+
+        padding:1vh 2vw;
+
+        row-gap:0.5vh;
+    }
+
+    #nextPrayerBox h2,
+    #nextPrayerName,
+    #countdown{
+        grid-column:1;
+        grid-row:auto;
+    }
+
+    #nextPrayerBox h2{
+        font-size:4vw;
+    }
+
+    #nextPrayerName{
+        font-size:7vw;
+    }
+
+    #countdown{
+        font-size:14vw;
+    }
+
+    #clock{
+        font-size:22vw;
+    }
+
+    #settingsButton{
+        width:max(52px,min(12vw,8vh));
+        height:max(52px,min(12vw,8vh));
+
+        font-size:min(7vw,4.5vh);
+    }
+}
+
+/* SMARTPHONE QUERFORMAT (niedrige Fenster): 6 Kacheln in einer Reihe */
+
+@media(max-height:500px) and (orientation:landscape){
+
+    header{
+        padding:0;
+    }
+
+    #cityName{
+        font-size:3.4vh;
+        margin-bottom:0;
+    }
+
+    #clock{
+        font-size:min(14vw,30vh);
+        line-height:0.9;
+    }
+
+    #gregorianDate{
+        font-size:6vh;
+    }
+
+    #hijriDate{
+        font-size:4.6vh;
+    }
+
+    #prayerTimes{
+        grid-template-columns:
+            repeat(6,1fr);
+    }
+
+    .prayerCard{
+        border-radius:8px;
+    }
+
+    #nextPrayerBox{
+        min-height:0;
+
+        padding:0.5vh min(14vh,10vw) 0.5vh 2vw;
+    }
+
+    #nextPrayerBox h2{
+        font-size:4.4vh;
+    }
+
+    #nextPrayerName{
+        font-size:8vh;
+    }
+
+    #countdown{
+        font-size:min(9vw,17vh);
+    }
+
+    #settingsButton{
+        width:max(44px,13vh);
+        height:max(44px,13vh);
+
+        font-size:6vh;
+    }
+}
+
+/* EINSTELLUNGEN-FENSTER AUF KLEINEN DISPLAYS */
+
+@media(max-width:700px),(max-height:500px){
+
+    #settingsModal{
+        align-items:flex-start;
+
+        padding:
+            max(1.5vh,env(safe-area-inset-top))
+            2vw
+            0;
+    }
+
+    .modal{
+        max-height:96vh;
+        max-height:96dvh;
+
+        display:flex;
+        flex-direction:column;
+
+        padding:16px;
+    }
+
+    .modal h2{
+        margin-bottom:10px;
+        padding-right:44px;
+        padding-left:44px;
+    }
+
+    #closeModal{
+        width:44px;
+        height:44px;
+
+        top:6px;
+        right:6px;
+
+        padding:0;
+    }
+
+    #searchResults{
+        max-height:40vh;
+    }
+
+    .cityItem{
+        padding:14px 12px;
+    }
+}
+
+/* Bewegung reduzieren, falls vom System gewünscht */
+
+@media(prefers-reduced-motion:reduce){
+
+    #settingsButton{
+        transition:none;
+    }
+
+    /* kein Blinken, wenn das System Bewegung reduzieren soll */
+    #prayerAlert,
+    #alertTitle,
+    #alertPrayerName,
+    #alertPrayerTime{
+        animation:none;
+    }
+}
